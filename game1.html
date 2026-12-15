@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 1 แยกขยะ 3 สี</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;align-items:center;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:700}
+.itemBox{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{background:#fff;border:2px solid #cbd5e1;border-radius:999px;padding:10px 14px;cursor:pointer;font-size:16px}
+.chip.sel{border-color:#ea580c;background:#ffedd5;transform:scale(1.05)}
+.chip.done{opacity:.25;text-decoration:line-through;pointer-events:none}
+.bins{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.bin{border-radius:16px;padding:14px 8px;text-align:center;cursor:pointer;color:#fff;min-height:110px}
+.blue{background:#2563eb}.red{background:#dc2626}.yellow{background:#eab308;color:#422006}
+.bin b{font-size:18px;display:block}.bin span{font-size:13px}
+#msg{min-height:28px;font-weight:800;margin:10px 0;text-align:center;font-size:18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🗑️ เกม 1 แยกขยะ 3 สี</h1>
+<p>วิธีเล่น: แตะเลือกขยะ 1 ชิ้น แล้วแตะถังขยะที่คิดว่าใช่ ตอบถูกได้ 1 คะแนน</p>
+<div class="top"><span>คะแนน: <span id="score">0</span> / 15</span><span>ผิด: <span id="wrong">0</span></span><span>เหลือ: <span id="left">15</span></span></div>
+<div id="msg">เลือกขยะก่อน 1 ชิ้น 👇</div>
+<div class="itemBox" id="items"></div>
+<div class="bins">
+<div class="bin blue" onclick="drop('blue')"><b>🔵 ถังฟ้า</b><span>ขยะทั่วไป</span><br><span>เช่น ซองขนม ทิชชู่</span></div>
+<div class="bin red" onclick="drop('red')"><b>🔴 ถังแดง</b><span>ขยะอันตราย</span><br><span>เช่น ถ่านไฟฉาย</span></div>
+<div class="bin yellow" onclick="drop('yellow')"><b>🟡 ถังเหลือง</b><span>รีไซเคิล</span><br><span>เช่น ขวดพลาสติก</span></div>
+</div>
+<button class="btn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const data=[
+{name:"🧃 ซองขนม",bin:"blue"},
+{name:"🧻 กระดาษทิชชู่ใช้แล้ว",bin:"blue"},
+{name:"🍌 เศษอาหาร",bin:"blue"},
+{name:"🥡 กล่องโฟมเปื้อนอาหาร",bin:"blue"},
+{name:"🛍️ ถุงพลาสติกเปื้อน",bin:"blue"},
+{name:"🧴 ผ้าขี้ริ้วเปื้อนน้ำมัน",bin:"red"},
+{name:"💡 หลอดไฟแตก",bin:"red"},
+{name:"🔋 ถ่านไฟฉาย",bin:"red"},
+{name:"� spray กระป๋องสเปรย์",bin:"red"},
+{name:"💊 ยาหมดอายุ",bin:"red"},
+{name:"🥤 ขวดพลาสติก",bin:"yellow"},
+{name:"🥫 กระป๋องอลูมิเนียม",bin:"yellow"},
+{name:"📦 กระดาษลัง",bin:"yellow"},
+{name:"🍾 ขวดแก้ว",bin:"yellow"},
+{name:"🥛 กล่องนม",bin:"yellow"},
+];
+let items=[],sel=null,score=0,wrong=0;
+function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+function restart(){items=shuffle([...data]);sel=null;score=0;wrong=0;render();document.getElementById("msg").textContent="เลือกขยะก่อน 1 ชิ้น 👇"}
+function render(){
+document.getElementById("score").textContent=score;
+document.getElementById("wrong").textContent=wrong;
+document.getElementById("left").textContent=items.length;
+document.getElementById("items").innerHTML=items.map((it,i)=>`<div class="chip ${sel===i?'sel':''}" onclick="pick(${i})">${it.name}</div>`).join("");
+}
+function pick(i){sel=i;document.getElementById("msg").textContent="เลือกแล้ว: "+items[i].name+" → แตะถังเลย";render()}
+function drop(bin){
+if(sel===null){document.getElementById("msg").textContent="⚠️ เลือกขยะก่อน 1 ชิ้น";return}
+let it=items[sel];
+if(it.bin===bin){score++;document.getElementById("msg").textContent="✅ ถูกต้อง! "+it.name;items.splice(sel,1);sel=null;
+if(items.length===0){document.getElementById("msg").textContent="🎉 เก่งมาก! ครบ 15 ข้อแล้ว คะแนน "+score+" ตอบผิด "+wrong+" ครั้ง"}
+}else{wrong++;document.getElementById("msg").textContent="❌ ผิด! "+it.name+" ไม่ใช่ถังนี้ ลองใหม่"}
+render();
+}
+restart();
+</script>
+</body>
+</html>
