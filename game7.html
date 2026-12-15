@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 7 อันไหนไม่เข้าพวก</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:800}
+.q{background:#fff;border:2px solid #fed7aa;border-radius:18px;padding:18px;margin:14px 0;font-size:20px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:16px;font-size:17px;cursor:pointer}
+.opt:hover{border-color:#ea580c}
+#msg{min-height:30px;font-weight:800;font-size:18px;text-align:center;margin-top:12px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px;display:none}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🔍 เกม 7 อันไหนไม่เข้าพวก</h1>
+<p>วิธีเล่น: ดู 4 ข้อ แล้วแตะข้อที่ต่างจากอีก 3 ข้อ มีทั้งหมด 8 ข้อ</p>
+<div class="top"><span>ข้อที่ <span id="cur">1</span> / 8</span><span>คะแนน <span id="score">0</span></span></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div id="msg"></div>
+<button class="btn" id="nextBtn" onclick="next()">ข้อต่อไป →</button>
+<button class="btn" id="restartBtn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const qs=[
+{q:"ข้อไหน ไม่ใช่ วัตถุดิบ?",opts:["อ้อย","น้ำอ้อย","น้ำเชื่อม","กล่องกระดาษ"],ans:3,why:"กล่องกระดาษเป็นบรรจุภัณฑ์ ไม่ใช่วัตถุดิบ"},
+{q:"ข้อไหน ไม่ใช่ ขยะรีไซเคิล?",opts:["ขวดพลาสติก","กระป๋องอลูมิเนียม","กระดาษลัง","ถ่านไฟฉาย"],ans:3,why:"ถ่านไฟฉายเป็นขยะอันตราย ถังแดง"},
+{q:"ข้อไหน ไม่ใช่ ขยะอันตราย?",opts:["หลอดไฟแตก","กระป๋องสเปรย์","ผ้าขี้ริ้วเปื้อนน้ำมัน","ขวดแก้ว"],ans:3,why:"ขวดแก้วเป็นขยะรีไซเคิล ถังเหลือง"},
+{q:"ข้อไหน ไม่ใช่ ขั้นตอนสายการผลิต?",opts:["รับอ้อย","หีบอ้อย","ตกผลึกน้ำตาล","ให้อาหารสุนัข"],ans:3,why:"ให้อาหารสุนัขไม่ใช่ขั้นตอนผลิต และห้ามทำในโรงงาน"},
+{q:"ข้อไหน ทำได้ ในพื้นที่ผลิต?",opts:["กินอาหาร","ไว้เล็บยาว","ล้างมือให้สะอาด","นำของส่วนตัวเข้าห้องบรรจุ"],ans:2,why:"ต้องล้างมือให้สะอาด อีก 3 ข้อห้ามทำทั้งหมด"},
+{q:"ข้อไหน ไม่ใช่ บรรจุภัณฑ์?",opts:["ถุงบรรจุภัณฑ์","กระสอบ","ฉลาก","เครื่องชั่ง"],ans:3,why:"เครื่องชั่งเป็นอุปกรณ์ ไม่ใช่บรรจุภัณฑ์"},
+{q:"ข้อไหน ไม่ใช่ อุปกรณ์?",opts:["หม้อต้ม","สายพานลำเลียง","ถังพัก","กากน้ำตาล"],ans:3,why:"กากน้ำตาลเป็นวัตถุดิบ ไม่ใช่อุปกรณ์"},
+{q:"ข้อไหน ไม่ใช่ สารก่อภูมิแพ้ 10 กลุ่ม?",opts:["ถั่วลิสง","นม","ไข่","น้ำตาลทราย"],ans:3,why:"น้ำตาลทรายไม่ใช่สารก่อภูมิแพ้อีก 3 ข้อเป็นสารก่อภูมิแพ้"},
+];
+let idx=0,score=0,answered=false;
+function show(){
+document.getElementById("cur").textContent=idx+1;
+document.getElementById("score").textContent=score;
+document.getElementById("msg").textContent="";
+document.getElementById("nextBtn").style.display="none";
+let item=qs[idx];
+document.getElementById("q").textContent="ข้อที่ "+(idx+1)+" : "+item.q;
+document.getElementById("opts").innerHTML=item.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${["ก","ข","ค","ง"][i]}. ${o}</button>`).join("");
+}
+function choose(i){
+if(answered) return;
+answered=true;
+let item=qs[idx];
+if(i===item.ans){score++;document.getElementById("msg").textContent="✅ ถูกต้อง! "+item.why;}
+else{document.getElementById("msg").textContent="❌ ผิด! คำตอบคือ "+item.opts[item.ans]+" — "+item.why;}
+document.getElementById("score").textContent=score;
+if(idx<qs.length-1){document.getElementById("nextBtn").style.display="block";}
+else{
+document.getElementById("msg").textContent+=" | 🎉 ครบ 8 ข้อแล้ว ได้ "+score+" / 8";
+document.getElementById("restartBtn").style.display="block";
+}
+}
+function next(){idx++;answered=false;show();}
+function restart(){idx=0;score=0;answered=false;document.getElementById("restartBtn").style.display="none";show();}
+show();
+</script>
+</body>
+</html>
