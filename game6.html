@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 6 บันไดความรู้</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.ladder{display:flex;gap:6px;margin:12px 0}
+.stepL{flex:1;text-align:center;background:#e5e7eb;border-radius:999px;padding:8px 2px;font-size:12px;font-weight:800}
+.stepL.on{background:#16a34a;color:#fff}
+.stepL.cur{background:#ea580c;color:#fff}
+.q{background:#fff;border:2px solid #fed7aa;border-radius:18px;padding:18px;margin:12px 0;font-size:20px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:14px;font-size:17px;cursor:pointer;text-align:left}
+.opt:hover{border-color:#ea580c}
+#msg{min-height:30px;font-weight:800;font-size:18px;text-align:center;margin-top:12px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px;display:none}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🪜 เกม 6 บันไดความรู้</h1>
+<p>ตอบถูกขึ้นทีละขั้น ตอบผิด 1 ครั้ง <b>จบเกมทันที</b> ต้องขึ้นให้ครบ 10 ขั้น</p>
+<div class="ladder" id="ladder"></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div id="msg"></div>
+<button class="btn" id="restartBtn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const qs=[
+{q:"ก่อนเข้าพื้นที่ผลิต ต้องทำอะไรเป็นอันดับแรก?",opts:["ล้างมือให้สะอาด","กินข้าวก่อน","ใส่หูฟัง","โทรศัพท์คุยกับเพื่อน"],ans:0},
+{q:"ถังขยะสีแดง ใช้ทิ้งขยะประเภทใด?",opts:["ขยะทั่วไป","ขยะรีไซเคิล","ขยะอันตราย","เศษอาหาร"],ans:2},
+{q:"ผ้าขี้ริ้วเปื้อนน้ำมัน ต้องทิ้งถังสีอะไร?",opts:["ถังฟ้า","ถังเหลือง","ถังเขียว","ถังแดง"],ans:3},
+{q:"น้ำเชื่อม จัดอยู่ในกลุ่มใด?",opts:["วัตถุดิบ","บรรจุภัณฑ์","อุปกรณ์","ขยะ"],ans:0},
+{q:"ขั้นตอนแรกของสายการผลิตคืออะไร?",opts:["บรรจุสินค้า","รับอ้อยที่ลานอ้อย","ตกผลึกน้ำตาล","อบแห้ง"],ans:1},
+{q:"ขั้นตอนสุดท้ายของสายการผลิตคืออะไร?",opts:["หีบอ้อย","ต้มน้ำอ้อย","บรรจุ / เก็บเข้าคลังสินค้า","ชั่งน้ำหนัก"],ans:2},
+{q:"ในพื้นที่ผลิต ห้ามทำสิ่งใด?",opts:["ล้างมือ","กินอาหาร","ใส่ยูนิฟอร์ม","แยกขยะ"],ans:1},
+{q:"งานซ่อมบำรุง ต้องเปิดเอกสารอะไรก่อนเริ่มงาน?",opts:["Work Food","ใบลา","ใบเสร็จ","บัตรประชาชน"],ans:0},
+{q:"ถ้าเจอสุนัขในพื้นที่ผลิต ต้องทำอย่างไร?",opts:["ให้อาหารมัน","ไล่ออกนอกพื้นที่ผลิต","ปล่อยไว้เฉยๆ","เล่นกับมัน"],ans:2},
+{q:"สารก่อภูมิแพ้ตามประกาศ 474 มีทั้งหมดกี่กลุ่มที่ต้องระวังในเกมสุดท้าย?",opts:["5 กลุ่ม","8 กลุ่ม","10 กลุ่ม","15 กลุ่ม"],ans:2},
+];
+let idx=0,over=false;
+function renderLadder(){
+document.getElementById("ladder").innerHTML=qs.map((_,i)=>`<div class="stepL ${i<idx?'on':''} ${i===idx && !over?'cur':''}">${i+1}</div>`).join("");
+}
+function show(){
+renderLadder();
+if(idx>=qs.length){
+document.getElementById("q").textContent="🎉 เก่งมาก! ขึ้นบันไดครบ 10 ขั้นแล้ว!";
+document.getElementById("opts").innerHTML="";
+document.getElementById("msg").textContent="🏆 คุณคือแชมป์บันไดความรู้";
+document.getElementById("restartBtn").style.display="block";
+return;
+}
+let item=qs[idx];
+document.getElementById("q").textContent="ขั้นที่ "+(idx+1)+" : "+item.q;
+document.getElementById("opts").innerHTML=item.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${["ก","ข","ค","ง"][i]}. ${o}</button>`).join("");
+}
+function choose(i){
+if(over) return;
+if(i===qs[idx].ans){
+document.getElementById("msg").textContent="✅ ถูกต้อง! ขึ้นไปขั้นต่อไป";
+idx++;show();
+}else{
+over=true;
+document.getElementById("msg").textContent="❌ ตอบผิด! จบเกมที่ขั้นที่ "+(idx+1)+" ตอบถูกไป "+idx+" ข้อ";
+document.getElementById("opts").innerHTML="<div style='background:#fee2e2;border-radius:12px;padding:14px;text-align:center'>คำตอบที่ถูกคือ: "+qs[idx].opts[qs[idx].ans]+"</div>";
+document.getElementById("restartBtn").style.display="block";
+renderLadder();
+}
+}
+function restart(){idx=0;over=false;document.getElementById("msg").textContent="";document.getElementById("restartBtn").style.display="none";show();}
+restart();
+</script>
+</body>
+</html>
