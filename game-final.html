@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกมสุดท้าย สารก่อภูมิแพ้ 10 กลุ่ม</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:800}
+.note{background:#fef3c7;border-radius:12px;padding:12px;margin:12px 0;font-size:14px;line-height:1.6}
+.q{background:#fff;border:2px solid #fed7aa;border-radius:18px;padding:18px;margin:14px 0;font-size:20px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:14px;font-size:17px;cursor:pointer;text-align:left}
+.opt:hover{border-color:#ea580c}
+#msg{min-height:30px;font-weight:800;font-size:17px;text-align:center;margin-top:12px;line-height:1.5}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px;display:none}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+.groups{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#ffedd5;border-radius:999px;padding:4px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>⚠️ เกมสุดท้าย สารก่อภูมิแพ้ 10 กลุ่ม</h1>
+<p>ตามประกาศกระทรวงสาธารณสุข ฉบับที่ 474 (พ.ศ. 2569) มีผล 31 ต.ค. 2569</p>
+<div class="groups"><span class="tag">1. ธัญพืชที่มีกลูเตน</span><span class="tag">2. สัตว์น้ำเปลือกแข็ง</span><span class="tag">3. ไข่</span><span class="tag">4. ปลา</span><span class="tag">5. ถั่วลิสง</span><span class="tag">6. ถั่วเหลือง</span><span class="tag">7. นม</span><span class="tag">8. ถั่วเปลือกแข็ง</span><span class="tag">9. ขึ้นฉ่าย</span><span class="tag">10. มัสตาร์ด</span></div>
+<div class="note">⚠️ กับดักที่ตัดออกแล้ว: <b>ซัลไฟต์</b> ไม่นับเป็น 1 ใน 10 กลุ่มนี้ แต่ถ้าตกค้างตั้งแต่ <b>10 มก./กก. ขึ้นไป คิดเป็น SO<sub>2</sub></b> ต้องแสดงข้อความว่า <b>“มีซัลไฟต์”</b> / <b>น้ำตาลแลคโตส</b> ตัดออกแล้ว ไม่ต้องจับคู่ในเกมนี้</div>
+<div class="top"><span>ข้อที่ <span id="cur">1</span> / 10</span><span>คะแนน <span id="score">0</span></span></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div id="msg"></div>
+<button class="btn" id="nextBtn" onclick="next()">ข้อต่อไป →</button>
+<button class="btn" id="restartBtn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const qs=[
+{q:"ขนมปังโฮลวีต มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ธัญพืชที่มีกลูเตน","นม","ปลา","ถั่วลิสง"],ans:0,why:"ขนมปังทำจากข้าวสาลี มีกลูเตน"},
+{q:"กุ้งเผา มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ปลา","สัตว์น้ำเปลือกแข็ง","ไข่","ถั่วเหลือง"],ans:1,why:"กุ้งเป็นสัตว์น้ำที่มีเปลือกแข็ง"},
+{q:"ไข่เจียว มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["นม","ไข่","ถั่วเปลือกแข็ง","มัสตาร์ด"],ans:1,why:"ไข่เจียวทำจากไข่โดยตรง"},
+{q:"น้ำปลา มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ถั่วเหลือง","ปลา","ขึ้นฉ่าย","ธัญพืชที่มีกลูเตน"],ans:1,why:"น้ำปลาทำจากปลา"},
+{q:"ถั่วลิสงคั่ว มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ถั่วเปลือกแข็ง","ถั่วลิสง","ถั่วเหลือง","นม"],ans:1,why:"ถั่วลิสงเป็นกลุ่มของตัวเอง แยกจากถั่วเปลือกแข็ง"},
+{q:"เต้าหู้ / น้ำเต้าหู้ มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["นม","ถั่วเหลือง","ไข่","ปลา"],ans:1,why:"เต้าหู้ทำจากถั่วเหลือง"},
+{q:"นมวัว / ชีส มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ไข่","นม","ถั่วลิสง","ธัญพืชที่มีกลูเตน"],ans:1,why:"นมวัวและชีสอยู่ในกลุ่มนม"},
+{q:"อัลมอนด์ / เม็ดมะม่วงหิมพานต์ มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ถั่วลิสง","ถั่วเปลือกแข็ง","ถั่วเหลือง","ขึ้นฉ่าย"],ans:1,why:"อัลมอนด์และเม็ดมะม่วงฯ เป็นถั่วเปลือกแข็ง"},
+{q:"ผัดขึ้นฉ่ายใส่หมู มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["มัสตาร์ด","ขึ้นฉ่าย","ปลา","ไข่"],ans:1,why:"ขึ้นฉ่ายเป็น 1 ใน 10 กลุ่ม"},
+{q:"มัสตาร์ดที่ใส่ในไส้กรอก มีสารก่อภูมิแพ้กลุ่มไหน?",opts:["ขึ้นฉ่าย","มัสตาร์ด","นม","ถั่วเหลือง"],ans:1,why:"มัสตาร์ดเป็น 1 ใน 10 กลุ่ม"},
+];
+let idx=0,score=0,answered=false;
+function show(){
+document.getElementById("cur").textContent=idx+1;
+document.getElementById("score").textContent=score;
+document.getElementById("msg").textContent="";
+document.getElementById("nextBtn").style.display="none";
+let item=qs[idx];
+document.getElementById("q").textContent="ข้อที่ "+(idx+1)+" : "+item.q;
+document.getElementById("opts").innerHTML=item.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${["ก","ข","ค","ง"][i]}. ${o}</button>`).join("");
+}
+function choose(i){
+if(answered) return;
+answered=true;
+let item=qs[idx];
+if(i===item.ans){score++;document.getElementById("msg").textContent="✅ ถูกต้อง! "+item.why;}
+else{document.getElementById("msg").textContent="❌ ผิด! คำตอบคือ "+item.opts[item.ans]+" — "+item.why;}
+document.getElementById("score").textContent=score;
+if(idx<qs.length-1){document.getElementById("nextBtn").style.display="block";}
+else{
+document.getElementById("msg").textContent+=" | 🎉 ครบ 10 ข้อแล้ว ได้ "+score+" / 10";
+document.getElementById("restartBtn").style.display="block";
+}
+}
+function next(){idx++;answered=false;show();}
+function restart(){idx=0;score=0;answered=false;document.getElementById("restartBtn").style.display="none";show();}
+show();
+</script>
+</body>
+</html>
