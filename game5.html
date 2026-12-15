@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 5 ถูกหรือผิด 60 วินาที</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937;text-align:center}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px}
+#timer{font-size:42px;font-weight:900;color:#dc2626}
+#timer.low{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.q{background:#fff;border:2px solid #fed7aa;border-radius:18px;padding:20px;margin:16px 0;font-size:21px;font-weight:700;min-height:90px;display:flex;align-items:center;justify-content:center}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:18px;border:none;border-radius:16px;font-size:22px;font-weight:900;cursor:pointer;color:#fff}
+.yes{background:#16a34a}.no{background:#dc2626}
+.btn:disabled{opacity:.5}
+#msg{min-height:30px;font-weight:800;font-size:19px;margin-top:12px}
+.start{padding:16px 28px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:20px;font-weight:900;cursor:pointer;margin-top:10px}
+.back{display:block;text-align:center;margin-top:14px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>⏱️ เกม 5 ถูกหรือผิด 60 วินาที</h1>
+<p>ตอบให้ทันใน 60 วินาที ตอบถูกได้ 1 คะแนน ตอบผิดไม่หัก แต่เสียเวลา</p>
+<div class="top"><span>ข้อที่ <span id="cur">0</span> / 17</span><span>คะแนน <span id="score">0</span></span></div>
+<div id="timer">60</div>
+<div class="q" id="q">กดเริ่มเกม แล้วตอบถูกหรือผิดให้ทัน</div>
+<div class="btns">
+<button class="btn yes" id="bYes" onclick="answer(true)" disabled>✅ ถูก</button>
+<button class="btn no" id="bNo" onclick="answer(false)" disabled>❌ ผิด</button>
+</div>
+<div id="msg"></div>
+<button class="start" id="startBtn" onclick="start()">▶ เริ่มเกม 60 วินาที</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const qs=[
+{q:"ห้ามกินอาหารในพื้นที่ผลิต",a:true},
+{q:"ไว้เล็บยาวแล้วเข้าพื้นที่ผลิตได้",a:false},
+{q:"ห้ามนำของส่วนตัวเข้าห้องบรรจุ",a:true},
+{q:"ต้องใส่ชุดยูนิฟอร์มของบริษัทก่อนเข้าทำงาน",a:true},
+{q:"ให้อาหารสุนัขในโรงงานได้",a:false},
+{q:"ต้องไล่สุนัขออกจากพื้นที่ผลิต",a:true},
+{q:"งานซ่อมบำรุงต้องเปิด Work Food ก่อนเริ่มงาน",a:true},
+{q:"ต้องล้างมือให้สะอาดก่อนเข้าพื้นที่ผลิต",a:true},
+{q:"สวมถุงมือเมื่อต้องสัมผัสอาหารโดยตรง",a:true},
+{q:"นำแก้วน้ำส่วนตัวเข้าพื้นที่ผลิตได้",a:false},
+{q:"ถ้าป่วยหรือมีแผล ต้องแจ้งหัวหน้างานก่อนเข้าทำงาน",a:true},
+{q:"ใส่เครื่องประดับ เช่น แหวน สร้อย เข้าพื้นที่ผลิตได้",a:false},
+{q:"ต้องทำความสะอาดอุปกรณ์หลังใช้งานเสร็จ",a:true},
+{q:"ต้องแยกขยะลงถังตามสีที่กำหนด",a:true},
+{q:"สูบบุหรี่ในพื้นที่ผลิตได้",a:false},
+{q:"ใส่รองเท้าแตะเข้าพื้นที่ผลิตได้",a:false},
+{q:"ถ้าทำของหก ต้องเก็บทำความสะอาดทันที",a:true},
+];
+let idx=0,score=0,time=60,timer=null,playing=false;
+function start(){
+idx=0;score=0;time=60;playing=true;
+document.getElementById("startBtn").style.display="none";
+document.getElementById("bYes").disabled=false;
+document.getElementById("bNo").disabled=false;
+document.getElementById("msg").textContent="";
+show();
+clearInterval(timer);
+timer=setInterval(()=>{
+time--;
+document.getElementById("timer").textContent=time;
+if(time<=10) document.getElementById("timer").classList.add("low");
+if(time<=0){endGame("⏰ หมดเวลา!");}
+},1000);
+}
+function show(){
+document.getElementById("cur").textContent=idx+1;
+document.getElementById("score").textContent=score;
+document.getElementById("q").textContent=qs[idx].q;
+}
+function answer(v){
+if(!playing) return;
+if(v===qs[idx].a){score++;document.getElementById("msg").textContent="✅ ถูกต้อง!";}
+else{document.getElementById("msg").textContent="❌ ผิด! ข้อนี้ตอบ "+(qs[idx].a?"ถูก":"ผิด");}
+idx++;
+if(idx>=qs.length){endGame("🎉 ตอบครบ 17 ข้อแล้ว!");return;}
+show();
+}
+function endGame(msg){
+playing=false;clearInterval(timer);
+document.getElementById("bYes").disabled=true;
+document.getElementById("bNo").disabled=true;
+document.getElementById("msg").textContent=msg+" คะแนนที่ได้: "+score+" / 17";
+document.getElementById("q").textContent="จบเกมแล้ว";
+document.getElementById("startBtn").style.display="inline-block";
+document.getElementById("startBtn").textContent="🔄 เล่นใหม่อีกครั้ง";
+document.getElementById("timer").classList.remove("low");
+}
+</script>
+</body>
+</html>
