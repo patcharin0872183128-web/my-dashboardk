@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 3 เรียงสายการผลิต</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.step{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:14px;cursor:pointer;font-size:17px;font-weight:600;display:flex;gap:10px;align-items:center}
+.step small{color:#9ca3af;font-weight:400}
+.step.correct{background:#dcfce7;border-color:#16a34a;cursor:default}
+.step.wrong{animation:shake .4s;border-color:#dc2626;background:#fee2e2}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.doneBox{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:14px;margin:14px 0;display:none}
+.doneBox b{font-size:18px}
+#msg{min-height:28px;font-weight:800;text-align:center;font-size:18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🏭 เกม 3 เรียงสายการผลิต</h1>
+<p>วิธีเล่น: แตะขั้นตอนตามลำดับที่ถูกต้อง จากรับอ้อย → เก็บเข้าคลัง แตะผิดจะสั่นและนับผิด แต่ไม่ต้องเริ่มใหม่</p>
+<div class="top"><span>ทำถูกแล้ว: <span id="ok">0</span> / 8</span><span>แตะผิด: <span id="wrong">0</span> ครั้ง</span></div>
+<div id="msg">เริ่มเลย แตะขั้นตอนที่ 1 ก่อน 👇</div>
+<div class="list" id="list"></div>
+<div class="doneBox" id="done">🎉 <b>เก่งมาก! เรียงครบ 8 ขั้นตอนแล้ว</b><br><span id="summary"></span></div>
+<button class="btn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const steps=[
+"1️⃣ รับอ้อยที่ลานอ้อย",
+"2️⃣ ชั่งน้ำหนักอ้อย",
+"3️⃣ หีบอ้อย / สกัดน้ำอ้อย",
+"4️⃣ ทำน้ำอ้อยให้ใส / กรองสิ่งเจือปน",
+"5️⃣ ต้ม / เคี่ยวน้ำอ้อย",
+"6️⃣ ตกผลึกน้ำตาล",
+"7️⃣ ปั่นแยก / อบแห้ง",
+"8️⃣ บรรจุ / เก็บเข้าคลังสินค้า",
+];
+let order=[],next=0,wrong=0;
+function restart(){
+order=[...steps].sort(()=>Math.random()-0.5);
+next=0;wrong=0;
+document.getElementById("done").style.display="none";
+document.getElementById("msg").textContent="เริ่มเลย แตะขั้นตอนที่ 1 ก่อน 👇";
+render();
+}
+function render(){
+document.getElementById("ok").textContent=next;
+document.getElementById("wrong").textContent=wrong;
+document.getElementById("list").innerHTML=order.map((s,i)=>{
+let idx=steps.indexOf(s);
+let cls = idx<next ? "step correct" : "step";
+let label = idx<next ? "✅ ลำดับที่ "+(idx+1) : "แตะเพื่อเลือก";
+return `<div class="${cls}" id="s${i}" onclick="tap(${i})"><span>${s}</span><small>${label}</small></div>`;
+}).join("");
+}
+function tap(i){
+let s=order[i];
+let idx=steps.indexOf(s);
+if(idx<next) return;
+if(idx===next){
+next++;
+document.getElementById("msg").textContent="✅ ถูกต้อง! ต่อไปคือขั้นตอนที่ "+(next+1);
+if(next===8){
+document.getElementById("msg").textContent="🎉 ครบแล้ว!";
+document.getElementById("done").style.display="block";
+document.getElementById("summary").textContent="เรียงถูกครบ 8 ขั้นตอน แตะผิดไป "+wrong+" ครั้ง";
+}
+}else{
+wrong++;
+document.getElementById("msg").textContent="❌ ผิด! ขั้นตอนนี้ยังไม่ใช่ตอนนี้ ลองแตะอันอื่น";
+let el=document.getElementById("s"+i);
+el.classList.add("wrong");
+setTimeout(()=>el.classList.remove("wrong"),450);
+}
+render();
+}
+restart();
+</script>
+</body>
+</html>
