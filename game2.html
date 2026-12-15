@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 2 แยกกลุ่ม</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:700}
+.itemBox{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{background:#fff;border:2px solid #cbd5e1;border-radius:999px;padding:10px 14px;cursor:pointer;font-size:16px}
+.chip.sel{border-color:#ea580c;background:#ffedd5;transform:scale(1.05)}
+.chip.done{opacity:.25;text-decoration:line-through;pointer-events:none}
+.groups{display:grid;grid-template-columns:1fr;gap:10px}
+.g{border-radius:16px;padding:16px;text-align:center;cursor:pointer;color:#fff;min-height:70px}
+.g1{background:#2563eb}.g2{background:#16a34a}.g3{background:#9333ea}
+.g b{font-size:19px;display:block}.g span{font-size:13px}
+#msg{min-height:28px;font-weight:800;margin:10px 0;text-align:center;font-size:18px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+@media(min-width:600px){.groups{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<h1>🧩 เกม 2 แยกกลุ่ม</h1>
+<p>วิธีเล่น: แตะเลือกของ 1 ชิ้น แล้วแตะกลุ่มที่คิดว่าใช่ ตอบถูกได้ 1 คะแนน</p>
+<div class="top"><span>คะแนน: <span id="score">0</span> / 15</span><span>ผิด: <span id="wrong">0</span></span><span>เหลือ: <span id="left">15</span></span></div>
+<div id="msg">เลือกของก่อน 1 ชิ้น 👇</div>
+<div class="itemBox" id="items"></div>
+<div class="groups">
+<div class="g g1" onclick="drop('raw')"><b>🌾 กลุ่มที่ 1 วัตถุดิบ</b><span>ของที่เอามาผลิต</span></div>
+<div class="g g2" onclick="drop('pack')"><b>📦 กลุ่มที่ 2 บรรจุภัณฑ์</b><span>ของที่ใช้ห่อ / ใส่สินค้า</span></div>
+<div class="g g3" onclick="drop('equip')"><b>⚙️ กลุ่มที่ 3 อุปกรณ์</b><span>เครื่องมือ / เครื่องจักร</span></div>
+</div>
+<button class="btn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const data=[
+{name:"🎋 อ้อย",bin:"raw"},
+{name:"🧃 น้ำอ้อย",bin:"raw"},
+{name:"🍯 น้ำเชื่อม",bin:"raw"},
+{name:"🍬 น้ำตาลทรายดิบ",bin:"raw"},
+{name:"🟫 กากน้ำตาล",bin:"raw"},
+{name:"🛍️ ถุงบรรจุภัณฑ์",bin:"pack"},
+{name:"📦 กล่องกระดาษ",bin:"pack"},
+{name:"🧺 กระสอบ",bin:"pack"},
+{name:"🧷 เทปกาว",bin:"pack"},
+{name:"🏷️ ฉลาก",bin:"pack"},
+{name:"⚖️ เครื่องชั่ง",bin:"equip"},
+{name:"🍲 หม้อต้ม",bin:"equip"},
+{name:"🌀 เครื่องปั่น",bin:"equip"},
+{name:"🪣 ถังพัก",bin:"equip"},
+{name:"🔗 สายพานลำเลียง",bin:"equip"},
+];
+let items=[],sel=null,score=0,wrong=0;
+function restart(){items=[...data].sort(()=>Math.random()-0.5);sel=null;score=0;wrong=0;render();document.getElementById("msg").textContent="เลือกของก่อน 1 ชิ้น 👇"}
+function render(){
+document.getElementById("score").textContent=score;
+document.getElementById("wrong").textContent=wrong;
+document.getElementById("left").textContent=items.length;
+document.getElementById("items").innerHTML=items.map((it,i)=>`<div class="chip ${sel===i?'sel':''}" onclick="pick(${i})">${it.name}</div>`).join("");
+}
+function pick(i){sel=i;document.getElementById("msg").textContent="เลือกแล้ว: "+items[i].name+" → แตะกลุ่มเลย";render()}
+function drop(bin){
+if(sel===null){document.getElementById("msg").textContent="⚠️ เลือกของก่อน 1 ชิ้น";return}
+let it=items[sel];
+if(it.bin===bin){score++;document.getElementById("msg").textContent="✅ ถูกต้อง! "+it.name;items.splice(sel,1);sel=null;
+if(items.length===0){document.getElementById("msg").textContent="🎉 เก่งมาก! ครบ 15 ข้อแล้ว คะแนน "+score+" ตอบผิด "+wrong+" ครั้ง"}
+}else{wrong++;document.getElementById("msg").textContent="❌ ผิด! "+it.name+" ไม่ใช่กลุ่มนี้ ลองใหม่"}
+render();
+}
+restart();
+</script>
+</body>
+</html>
