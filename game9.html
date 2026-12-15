@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เกม 9 FSSC 2.5 ข้อไหน</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+h1{font-size:24px;margin:6px 0} p{color:#4b5563}
+.top{display:flex;justify-content:space-between;background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:10px 14px;font-weight:800}
+.q{background:#fff;border:2px solid #fed7aa;border-radius:18px;padding:18px;margin:14px 0;font-size:19px;font-weight:700;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{background:#fff;border:2px solid #cbd5e1;border-radius:14px;padding:14px;font-size:17px;cursor:pointer;text-align:left}
+.opt:hover{border-color:#ea580c}
+#msg{min-height:30px;font-weight:800;font-size:17px;text-align:center;margin-top:12px;line-height:1.5}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:999px;background:#ea580c;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px;display:none}
+.back{display:block;text-align:center;margin-top:12px;color:#ea580c;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🛡️ เกม 9 FSSC 2.5 ข้อไหน</h1>
+<p>วิธีเล่น: อ่านสถานการณ์ แล้วทายว่าเป็นข้อกำหนดเพิ่มเติม FSSC ข้อไหน มีทั้งหมด 10 ข้อ</p>
+<div class="top"><span>ข้อที่ <span id="cur">1</span> / 10</span><span>คะแนน <span id="score">0</span></span></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div id="msg"></div>
+<button class="btn" id="nextBtn" onclick="next()">ข้อต่อไป →</button>
+<button class="btn" id="restartBtn" onclick="restart()">🔄 เล่นใหม่</button>
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+<script>
+const qs=[
+{q:"สถานการณ์: โรงงานต้องประเมินความเสี่ยงว่ามีคนจงใจปนเปื้อนอาหารหรือไม่ และต้องมีมาตรการป้องกัน นี่คือข้อไหน?",opts:["2.5.1 การจัดการบริการ","2.5.3 การป้องกันอาหาร (Food Defence)","2.5.5 การใช้โลโก้","2.5.8 การควบคุมสูตรผลิตภัณฑ์"],ans:1,why:"Food Defence คือการป้องกันการปนเปื้อนโดยเจตนา"},
+{q:"สถานการณ์: มีคนเอาน้ำตาลราคาถูกมาผสมขายเป็นน้ำตาลแท้ โรงงานต้องมีวิธีป้องกันการปลอมปน นี่คือข้อไหน?",opts:["2.5.4 การป้องกันการปลอมแปลงอาหาร (Food Fraud)","2.5.2 การติดฉลากผลิตภัณฑ์","2.5.6 การจัดการสารก่อภูมิแพ้","2.5.7 การเฝ้าระวังสิ่งแวดล้อม"],ans:0,why:"Food Fraud คือการป้องกันการปลอมปนอาหารเพื่อผลประโยชน์"},
+{q:"สถานการณ์: บนฉลากต้องระบุสารก่อภูมิแพ้ให้ชัดเจน ผู้บริโภคแพ้ถั่วต้องอ่านแล้วรู้ นี่คือข้อไหน?",opts:["2.5.6 การจัดการสารก่อภูมิแพ้","2.5.1 การจัดการบริการ","2.5.3 การป้องกันอาหาร","2.5.9 การขนส่ง"],ans:0,why:"สารก่อภูมิแพ้ต้องจัดการตั้งแต่รับวัตถุดิบถึงติดฉลาก"},
+{q:"สถานการณ์: โรงงานจ้างบริษัทภายนอกมาทำความสะอาด ต้องควบคุมให้บริษัทนั้นทำตามมาตรฐานอาหารด้วย นี่คือข้อไหน?",opts:["2.5.1 การจัดการบริการ (Management of Services)","2.5.4 การป้องกันการปลอมแปลง","2.5.5 การใช้โลโก้","2.5.7 การเฝ้าระวังสิ่งแวดล้อม"],ans:0,why:"บริการจากภายนอกที่กระทบความปลอดภัยอาหารต้องถูกควบคุม"},
+{q:"สถานการณ์: ฉลากสินค้าต้องไม่โฆษณาเกินจริง ต้องตรงกับที่กฎหมายกำหนด นี่คือข้อไหน?",opts:["2.5.2 การติดฉลากผลิตภัณฑ์ (Product Labelling)","2.5.3 การป้องกันอาหาร","2.5.6 การจัดการสารก่อภูมิแพ้","2.5.8 การควบคุมสูตรผลิตภัณฑ์"],ans:0,why:"ฉลากต้องถูกต้อง ครบถ้วน ไม่ทำให้ผู้บริโภคเข้าใจผิด"},
+{q:"สถานการณ์: โรงงานจะเอาโลโก้ FSSC ไปติดบนกล่องสินค้า ต้องขออนุญาตและใช้ตามกฎที่กำหนด นี่คือข้อไหน?",opts:["2.5.5 การใช้โลโก้ (Logo Use)","2.5.1 การจัดการบริการ","2.5.4 การป้องกันการปลอมแปลง","2.5.7 การเฝ้าระวังสิ่งแวดล้อม"],ans:0,why:"โลโก้ FSSC มีกฎการใช้เฉพาะ ห้ามใช้มั่ว"},
+{q:"สถานการณ์: โรงงานต้องสุ่มตรวจเชื้อในพื้นที่ผลิตตามจุดเสี่ยง เพื่อดูว่าสะอาดพอหรือไม่ นี่คือข้อไหน?",opts:["2.5.7 การเฝ้าระวังสิ่งแวดล้อม (Environmental Monitoring)","2.5.2 การติดฉลากผลิตภัณฑ์","2.5.3 การป้องกันอาหาร","2.5.6 การจัดการสารก่อภูมิแพ้"],ans:0,why:"Environmental Monitoring คือการตรวจเชื้อในสิ่งแวดล้อมการผลิต"},
+{q:"สถานการณ์: ถ้าเปลี่ยนสูตรน้ำตาล ต้องประเมินก่อนว่ากระทบความปลอดภัยอาหารหรือไม่ นี่คือข้อไหน?",opts:["2.5.8 การควบคุมสูตรผลิตภัณฑ์","2.5.1 การจัดการบริการ","2.5.4 การป้องกันการปลอมแปลง","2.5.5 การใช้โลโก้"],ans:0,why:"การเปลี่ยนสูตรต้องประเมินความเสี่ยงก่อนผลิตจริง"},
+{q:"สถานการณ์: รถขนส่งน้ำตาลต้องสะอาด ปิดมิดชิด ป้องกันการปนเปื้อนระหว่างขนส่ง นี่คือข้อไหน?",opts:["2.5.9 การขนส่ง / การจัดส่ง","2.5.2 การติดฉลากผลิตภัณฑ์","2.5.3 การป้องกันอาหาร","2.5.6 การจัดการสารก่อภูมิแพ้"],ans:0,why:"การขนส่งต้องควบคุมความสะอาดและป้องกันการปนเปื้อน"},
+{q:"สถานการณ์: โรงงานต้องมีแผนว่า ถ้าเกิดเหตุฉุกเฉิน เช่น ไฟดับ น้ำท่วม จะจัดการสินค้าอย่างไรไม่ให้ไม่ปลอดภัย นี่คือข้อไหน?",opts:["2.5.10 การจัดการเหตุฉุกเฉิน / ความต่อเนื่องทางธุรกิจ","2.5.1 การจัดการบริการ","2.5.5 การใช้โลโก้","2.5.8 การควบคุมสูตรผลิตภัณฑ์"],ans:0,why:"ต้องมีแผนรับมือเหตุฉุกเฉินเพื่อคงความปลอดภัยอาหาร"},
+];
+let idx=0,score=0,answered=false;
+function show(){
+document.getElementById("cur").textContent=idx+1;
+document.getElementById("score").textContent=score;
+document.getElementById("msg").textContent="";
+document.getElementById("nextBtn").style.display="none";
+let item=qs[idx];
+document.getElementById("q").textContent="ข้อที่ "+(idx+1)+" : "+item.q;
+document.getElementById("opts").innerHTML=item.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${["ก","ข","ค","ง"][i]}. ${o}</button>`).join("");
+}
+function choose(i){
+if(answered) return;
+answered=true;
+let item=qs[idx];
+if(i===item.ans){score++;document.getElementById("msg").textContent="✅ ถูกต้อง! "+item.why;}
+else{document.getElementById("msg").textContent="❌ ผิด! คำตอบคือ "+item.opts[item.ans]+" — "+item.why;}
+document.getElementById("score").textContent=score;
+if(idx<qs.length-1){document.getElementById("nextBtn").style.display="block";}
+else{
+document.getElementById("msg").textContent+=" | 🎉 ครบ 10 ข้อแล้ว ได้ "+score+" / 10";
+document.getElementById("restartBtn").style.display="block";
+}
+}
+function next(){idx++;answered=false;show();}
+function restart(){idx=0;score=0;answered=false;document.getElementById("restartBtn").style.display="none";show();}
+show();
+</script>
+</body>
+</html>
